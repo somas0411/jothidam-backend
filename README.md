@@ -179,12 +179,13 @@ service is that each visitor can only ask for so much:
 
 ## Rule book
 
-`data/rulebook/` holds 22 rule files (property, 2nd and 12th lord placement,
+`data/rulebook/` holds 24 rule files (property, 2nd and 12th lord placement,
 retrograde planets, Rahu and Ketu, own-sign and exalted planets, dusthana
-planets, Saturn, education, job timing, marriage selection and more). The
-texts are paraphrased rules; the files carry no source or author fields.
+planets, Saturn, Saturn and the career, education, job timing, marriage
+selection and more). The texts are paraphrased rules; the files carry no
+source or author fields.
 `rulebook.py` turns the rules that can be decided from the chart into tests
-(about 70) and evaluates them:
+(about 110) and evaluates them:
 
 ```
 POST /api/predictions   (same body as /api/horoscope)

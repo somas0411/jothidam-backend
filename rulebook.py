@@ -1370,6 +1370,151 @@ def r_nk26(ch):
                f'is a simple remedy that costs nothing.', f'Moon in {nak_of(ch, "Moon")}; next star {star}')
 
 
+# -- Saturn and the career (data/rulebook/saturn_career.json) --------------------
+# Saturn is read by its sign and by the planets it moves towards: those in the
+# same sign, the next sign or a trine from it. These rows need no lagna and are
+# not tied to a period; SC-10 to SC-13 count houses from the lagna.
+
+SC_SET = 'saturn_career'
+SATURN_LEADS = (1, 2, 5, 9)
+
+SC_LEADS = {
+    'Mercury': "Saturn leads to Mercury: trade, sales and services suit better than manufacturing; skills come through "
+               "experience, and the spouse's family can support the work.",
+    'Moon': 'Saturn leads to the Moon: work brings travel or a change of place, and contact with the public.',
+    'Mars': 'Saturn leads to Mars: the first job or venture may not last; gain experience in employment before investing. '
+            'Later efforts succeed.',
+    'Jupiter': 'Saturn leads to Jupiter: good openings come through recommendations, with a rise to a senior position; '
+               'an own business can continue into the next generation.',
+    'Venus': 'Saturn leads to Venus: income grows through work; jewellery, textiles, design, gadgets and household goods '
+             'suit. An own workplace is possible in time.',
+    'Rahu': 'Saturn leads to Rahu: one major setback at work is possible, and large growth after it. Supply, electronics, '
+            'new ideas and foreign contacts suit.',
+    'Ketu': 'Saturn leads to Ketu: spiritual services, electronics, art and tailoring suit; work done for the good of '
+            'others succeeds most. Dairy, rice and water businesses suit less.',
+}
+
+SC_SIGNS = {
+    1: 'Saturn in Rishabha: work brings a good income in time.',
+    2: 'Saturn in Mithuna: income from two sources is likely; a change of place helps the career.',
+    4: 'Saturn in Simha: work demands long effort, and brings name and respect in return.',
+    5: 'Saturn in Kanya: trade, commission work, manufacturing and the food industry suit, usually away from the '
+       'native place.',
+    7: 'Saturn in Vrischika: learns a trade by watching and doing, and is deeply attached to the work.',
+}
+
+
+def _saturn_leads(ch, p):
+    """The basis text when Saturn moves towards p, else None."""
+    n = ch.rel('Saturn', p)
+    if n not in SATURN_LEADS:
+        return None
+    place = 'the same sign as Saturn' if n == 1 else f'sign {n} counted from Saturn'
+    retro = ', '.join(q for q in ('Saturn', p) if q not in NODES and ch.retro(q))
+    return f'{ch.name("Saturn")}; {ch.name(p)} in {place}' + (f'; retrograde: {retro}' if retro else '')
+
+
+def _sc_lead(p, tone='favourable'):
+    def fn(ch):
+        basis = _saturn_leads(ch, p)
+        return hit(SC_LEADS[p], basis, [], tone) if basis else None
+    return fn
+
+
+@rule('SC-01', SC_SET, 'career', 'Saturn in own or exalted sign')
+def r_sc01(ch):
+    if ch.own_or_exalted('Saturn'):
+        return hit('Saturn is strong by sign: an own business is likely at some stage, or a marked rise in employment.',
+                   f'{ch.name("Saturn")} {ch.dig("Saturn")}')
+
+
+@rule('SC-02', SC_SET, 'career', 'Saturn debilitated and direct')
+def r_sc02(ch):
+    if ch.dig('Saturn') == 'debilitated' and not ch.retro('Saturn'):
+        return hit('Saturn is debilitated: the first years of work are hard, with two or three changes; progress is good '
+                   'after settling.', ch.name('Saturn'), [], 'mixed')
+
+
+rule('SC-03', SC_SET, 'career', 'Saturn leads to Mercury')(_sc_lead('Mercury'))
+rule('SC-04', SC_SET, 'career', 'Saturn leads to the Moon')(_sc_lead('Moon'))
+rule('SC-05', SC_SET, 'career', 'Saturn leads to Mars')(_sc_lead('Mars', 'mixed'))
+
+
+@rule('SC-06', SC_SET, 'career', 'Saturn leads to Jupiter')
+def r_sc06(ch):
+    basis = _saturn_leads(ch, 'Jupiter')
+    if not basis:
+        return None
+    out = []
+    if ch.retro('Jupiter'):
+        out.append(hit('Saturn leads to a retrograde Jupiter: work goes well, but take care when lending money.',
+                       basis, [], 'mixed'))
+    if ch.retro('Saturn'):
+        out.append(hit('A retrograde Saturn leads to Jupiter: work goes well, but avoid expanding a business with '
+                       'borrowed money.', basis, [], 'mixed'))
+    return out or hit(SC_LEADS['Jupiter'], basis)
+
+
+rule('SC-07', SC_SET, 'career', 'Saturn leads to Venus')(_sc_lead('Venus'))
+
+
+@rule('SC-08', SC_SET, 'career', 'Saturn leads to Rahu')
+def r_sc08(ch):
+    basis = _saturn_leads(ch, 'Rahu')
+    if not basis:
+        return None
+    if ch.retro('Saturn'):
+        return hit('A retrograde Saturn leads to Rahu: steady growth at work. Supply, electronics, new ideas and foreign '
+                   'contacts suit.', basis)
+    return hit(SC_LEADS['Rahu'], basis, [], 'mixed')
+
+
+rule('SC-09', SC_SET, 'career', 'Saturn leads to Ketu')(_sc_lead('Ketu'))
+
+
+@rule('SC-10', SC_SET, 'career', '5th or 9th lord supports the 6th house')
+def r_sc10(ch):
+    l6 = ch.lord[6]
+    who = [p for p in dict.fromkeys((ch.lord[5], ch.lord[9]))
+           if p != l6 and (ch.house[p] == 6 or ch.together(p, l6))]
+    if who:
+        return hit('The 5th or 9th lord supports the 6th house: a senior position in employment is likely.',
+                   f'{", ".join(ch.name(p) for p in who)}; 6th lord {ch.name(l6)}', who + [l6])
+
+
+@rule('SC-11', SC_SET, 'career', '6th lord linked to the 2nd or 11th house')
+def r_sc11(ch):
+    l6 = ch.lord[6]
+    mates = [p for p in dict.fromkeys((ch.lord[2], ch.lord[11])) if ch.together(p, l6)]
+    if ch.house[l6] in (2, 11) or mates:
+        return hit('The 6th lord is linked to the 2nd or 11th house: employment can lead to a very high position.',
+                   f'6th lord {ch.name(l6)}' + (f'; with {", ".join(mates)}' if mates else ''), [l6] + mates)
+
+
+@rule('SC-12', SC_SET, 'career', '10th lord with a strong planet')
+def r_sc12(ch):
+    l10 = ch.lord[10]
+    strong = [p for p in ch.with_planets(l10) if ch.own_or_exalted(p)]
+    if strong:
+        return hit('The 10th lord is with a strong planet: an own business is likely at some stage.',
+                   f'10th lord {ch.name(l10)}; with {", ".join(f"{p} {ch.dig(p)}" for p in strong)}', [l10] + strong)
+
+
+@rule('SC-13', SC_SET, 'career', 'Jupiter or Ketu alone in the 10th', dasa_only=True)
+def r_sc13(ch):
+    ten = ch.in_house(10)
+    if ten in (['Jupiter'], ['Ketu']):
+        return hit(f'{ten[0]} alone in the 10th: work may take longer to settle in this dasa; avoid large business risks '
+                   'then.', ch.name(ten[0]), ten, 'mixed')
+
+
+@rule('SC-14', SC_SET, 'career', 'Career trait from Saturn\'s sign')
+def r_sc14(ch):
+    text = SC_SIGNS.get(ch.sign['Saturn'])
+    if text:
+        return hit(text, ch.name('Saturn'))
+
+
 # ── evaluation ───────────────────────────────────────────────────────────────
 
 def evaluate(res, now=None):

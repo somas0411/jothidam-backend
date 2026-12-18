@@ -1,0 +1,28 @@
+{
+ "ruleset": "saturn_career",
+ "version": "1.0",
+ "definitions": {
+  "principle": "Saturn is the significator of work. The sign it occupies colours the career, and the planets it moves towards show what the work becomes.",
+  "leads_to": "Saturn leads to a planet that is in the same sign, the next sign (2nd), or a trine (5th or 9th sign) from Saturn, by sign and without the lagna. The next nakshatra from Saturn always lies in the same or the next sign, so it is covered. Links through the 3rd, 6th, 7th, 11th and 12th signs are secondary and are not used.",
+  "houses": "Rules SC-10 to SC-13 count houses from the lagna.",
+  "timing": "SC-10 to SC-12 act in the dasa or bhukti of the planets named; SC-13 acts in the dasa of the planet. Rules that read Saturn's sign and links describe the whole career.",
+  "reading": "Every line is a tendency, not a certainty. A job rule and a business rule may both apply: the running period decides which comes first.",
+  "kept_out": "Guaranteed wealth, looks, dishonest income, speculation and gambling are not used in reports. Transit triggers are not evaluated here."
+ },
+ "rules": [
+  {"id": "SC-01", "condition": "Saturn exalted or in own sign", "result": "An own business at some stage, or a marked rise in employment."},
+  {"id": "SC-02", "condition": "Saturn debilitated and direct", "result": "A hard start with two or three changes; good progress after settling.", "note": "Debilitated and retrograde is covered by VAK-01."},
+  {"id": "SC-03", "condition": "Saturn leads to Mercury", "result": "Trade, sales and services over manufacturing; learns through experience; support from the spouse's family."},
+  {"id": "SC-04", "condition": "Saturn leads to the Moon", "result": "Travel or change of place for work; contact with the public."},
+  {"id": "SC-05", "condition": "Saturn leads to Mars", "result": "The first job or venture may not last; experience before investment; later success."},
+  {"id": "SC-06", "condition": "Saturn leads to Jupiter", "result": "Openings through recommendations; senior position; a business that continues into the next generation.", "jupiter_retrograde": "Care when lending money.", "saturn_retrograde": "Avoid expanding on borrowed money."},
+  {"id": "SC-07", "condition": "Saturn leads to Venus", "result": "Income grows through work; attractive consumer goods suit; an own workplace in time."},
+  {"id": "SC-08", "condition": "Saturn leads to Rahu", "result": "One major setback, then large growth; supply, electronics, new ideas, foreign contacts.", "saturn_retrograde": "Steady growth without the setback."},
+  {"id": "SC-09", "condition": "Saturn leads to Ketu", "result": "Spiritual services, electronics, art, tailoring; work for the good of others. Dairy, rice and water businesses suit less."},
+  {"id": "SC-10", "condition": "5th or 9th lord (other than the 6th lord) in the 6th house or with the 6th lord", "result": "A senior position in employment."},
+  {"id": "SC-11", "condition": "6th lord in the 2nd or 11th house, or with the 2nd or 11th lord", "result": "Employment leads to a very high position."},
+  {"id": "SC-12", "condition": "10th lord with an own-sign or exalted planet", "result": "An own business at some stage."},
+  {"id": "SC-13", "condition": "Jupiter or Ketu alone in the 10th house", "result": "Work takes longer to settle in that planet's dasa."},
+  {"id": "SC-14", "condition": "Saturn in Rishabha, Mithuna, Simha, Kanya or Vrischika", "result": "A career trait for each sign."}
+ ]
+}

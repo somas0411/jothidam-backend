@@ -50,7 +50,7 @@ def ids(rows):
 
 def test_rule_files_carry_no_source_or_author():
     files = sorted(Path(RB.DATA_DIR).glob('*.json'))
-    assert len(files) == 23
+    assert len(files) == 24
     for f in files:
         text = f.read_text(encoding='utf-8')
         low = text.lower()
@@ -195,3 +195,76 @@ def test_nakshatra_findings_translate_everywhere():
         for lang in ('ta', 'hi', 'te', 'kn', 'ml', 'mr', 'bn'):
             out = RI.translate(r['finding'], r['rule_id'], lang, lambda p: i18n.planet(p, lang))
             assert out and '{' not in out, (lang, r['finding'])
+
+
+# ── Saturn and the career (SC-*) ──────────────────────────────────────────────
+
+def _sc(rows):
+    out = {}
+    for r in rows:
+        if r['rule_id'].startswith('SC-'):
+            out.setdefault(r['rule_id'], []).append(r)
+    return out
+
+
+ALL_SIGNS = ('Mesha', 'Rishabha', 'Mithuna', 'Kataka', 'Simha', 'Kanya', 'Thula', 'Vrischika', 'Dhanu',
+             'Makara', 'Kumbha', 'Meena')
+
+
+def test_saturn_career_hand_worked_chart():
+    # Kataka lagna: Saturn exalted in Thula; Mercury, Venus, Ketu in the next sign; Moon in the 5th sign from it.
+    # Jupiter and Mars are in the 3rd sign and Rahu in the 8th, so they are not linked.
+    sc = _sc(rows_of('Kataka', Jupiter='Dhanu', Mars='Dhanu', Moon='Kumbha', Saturn='Thula', Sun='Thula',
+                     Mercury='Vrischika', Venus='Vrischika', Rahu='Rishabha', Ketu='Vrischika'))
+    assert set(sc) == {'SC-01', 'SC-03', 'SC-04', 'SC-07', 'SC-09', 'SC-10', 'SC-12'}
+    assert set(sc['SC-10'][0]['period_lords'].split(', ')) == {'Mars', 'Jupiter'}
+
+
+@pytest.mark.parametrize('planet, rule_id', [('Mercury', 'SC-03'), ('Moon', 'SC-04'), ('Mars', 'SC-05'),
+                                             ('Jupiter', 'SC-06'), ('Venus', 'SC-07'), ('Rahu', 'SC-08'),
+                                             ('Ketu', 'SC-09')])
+def test_saturn_leads_only_to_signs_1_2_5_9(planet, rule_id):
+    hits = [i + 1 for i, s in enumerate(ALL_SIGNS) if rule_id in _sc(rows_of('Mesha', Saturn='Mesha', **{planet: s}))]
+    assert hits == [1, 2, 5, 9]
+
+
+def test_saturn_career_retrograde_variants():
+    sc = _sc(rows_of('Mesha', retro=('Saturn',), Saturn='Kataka', Rahu='Simha', Jupiter='Simha'))
+    assert 'setback' not in sc['SC-08'][0]['finding'] and 'borrowed money' in sc['SC-06'][0]['finding']
+    both = _sc(rows_of('Mesha', retro=('Saturn', 'Jupiter'), Saturn='Kataka', Jupiter='Simha'))
+    assert len(both['SC-06']) == 2
+    assert 'SC-02' in _sc(rows_of('Mesha', Saturn='Mesha'))
+    assert 'SC-02' not in _sc(rows_of('Mesha', retro=('Saturn',), Saturn='Mesha'))
+
+
+def test_sixth_lord_with_income_and_lone_planet_in_tenth():
+    rest = dict(Sun='Mithuna', Moon='Mithuna', Mars='Mithuna', Venus='Mithuna', Saturn='Mithuna', Jupiter='Mithuna',
+                Rahu='Mithuna', Ketu='Mithuna')
+    assert 'SC-11' in _sc(rows_of('Mesha', Mercury='Kumbha', **rest))          # 6th lord Mercury in the 11th
+    assert 'SC-11' not in _sc(rows_of('Mesha', Mercury='Simha', **rest))
+    alone = _sc(rows_of('Mesha', Mercury='Simha', **dict(rest, Jupiter='Makara')))
+    assert alone['SC-13'][0]['period_lords'] == 'Jupiter'
+    assert 'SC-13' not in _sc(rows_of('Mesha', Mercury='Makara', **dict(rest, Jupiter='Makara')))
+
+
+def test_every_saturn_career_text_is_reached_and_translated():
+    import i18n
+    import predictions as P
+    import rulebook_i18n as RI
+    found = {}
+    for sat in ALL_SIGNS:
+        for other in ALL_SIGNS:
+            for retro in ((), ('Saturn',), ('Jupiter',)):
+                # the 10th lord Saturn (Mesha lagna) meets Venus, the 5th lord Sun meets the 6th lord Mercury
+                rows = rows_of('Mesha', retro=retro, Saturn=sat, Jupiter=other, Rahu=other, Mars=other, Moon=sat,
+                               Mercury=sat, Sun=sat, Venus=sat, Ketu='Kataka')
+                rows += rows_of('Kataka', Saturn=sat, Ketu='Mesha', Jupiter='Meena', Mars='Meena', Mercury='Meena',
+                                Sun='Meena', Moon='Meena', Venus='Meena', Rahu='Thula')
+                found.update({r['finding']: r['rule_id'] for r in rows if r['rule_id'].startswith('SC-')})
+    used = {RI.match(f)[0] for f in found}
+    assert used == {k for k in RI.catalog()['patterns'] if k.startswith('SC')}
+    for f, rid in found.items():
+        assert not POLICY.search(f) and not P.HEALTH.search(f), f
+        for lang in ('ta', 'hi', 'te', 'kn', 'ml', 'mr', 'bn'):
+            out = RI.translate(f, rid, lang, lambda p: i18n.planet(p, lang))
+            assert out and '{' not in out, (lang, f)

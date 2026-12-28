@@ -1,8 +1,8 @@
 {
  "ruleset": "kp_cusp_rules",
- "version": "1.0",
+ "version": "1.1",
  "definitions": {
-  "promise": "The sub lord of the cusp gives the result of the houses its star lord occupies and owns (primary); its own occupied and owned houses are secondary and only soften a weak result.",
+  "promise": "The sub lord of the cusp gives the result of the houses its star lord occupies and owns (primary); its own occupied and owned houses are secondary and only soften a weak result. A house is the one a planet gives after the orb rule (astro_engine.kp_occupies).",
   "excluded": "No rule about health, illness, accidents, surgery, confinement, separation, death or length of life."
  },
  "labels": {
@@ -115,6 +115,16 @@
    "ml": "യോഗം ദുർബലം",
    "mr": "योग कमकुवत",
    "bn": "যোগ দুর্বল"
+  },
+  "time_note": {
+   "en": "* This result changes if the birth time is wrong by up to 2 minutes, so treat it as uncertain.",
+   "ta": "* பிறந்த நேரம் 2 நிமிடம் வரை தவறாக இருந்தால் இந்தப் பலன் மாறும்; எனவே இதை உறுதியானதாகக் கொள்ள வேண்டாம்.",
+   "hi": "* जन्म समय में 2 मिनट तक की गलती होने पर यह फल बदल जाता है, इसलिए इसे निश्चित न मानें।",
+   "te": "* జనన సమయంలో 2 నిమిషాల వరకు తేడా ఉంటే ఈ ఫలితం మారుతుంది; కాబట్టి దీనిని ఖచ్చితమైనదిగా భావించవద్దు.",
+   "kn": "* ಜನನ ಸಮಯದಲ್ಲಿ 2 ನಿಮಿಷದವರೆಗೆ ತಪ್ಪಿದ್ದರೆ ಈ ಫಲ ಬದಲಾಗುತ್ತದೆ; ಆದ್ದರಿಂದ ಇದನ್ನು ಖಚಿತವೆಂದು ಭಾವಿಸಬೇಡಿ.",
+   "ml": "* ജനന സമയത്തിൽ 2 മിനിറ്റ് വരെ തെറ്റുണ്ടെങ്കിൽ ഈ ഫലം മാറും; അതിനാൽ ഇത് ഉറപ്പായി കണക്കാക്കരുത്.",
+   "mr": "* जन्मवेळेत 2 मिनिटांपर्यंत चूक असल्यास हे फल बदलते; म्हणून ते निश्चित मानू नये.",
+   "bn": "* জন্ম সময়ে 2 মিনিট পর্যন্ত ভুল থাকলে এই ফল বদলে যায়; তাই এটিকে নিশ্চিত ধরবেন না।"
   }
  },
  "rules": [
@@ -193,6 +203,35 @@
     "ml": "കരാറുകൾ, എഴുത്ത്, ചെറു യാത്രകൾ",
     "mr": "करार, लेखन आणि छोटे प्रवास",
     "bn": "চুক্তি, লেখালেখি ও ছোট ভ্রমণ"
+   }
+  },
+  {
+   "id": "KP-03C",
+   "topic": "education",
+   "cusp": 3,
+   "favourable": [
+    3,
+    6,
+    9,
+    11
+   ],
+   "negating": [
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "timing_event": null,
+   "name": {
+    "en": "Competitive exams",
+    "ta": "போட்டித் தேர்வுகள்",
+    "hi": "प्रतियोगी परीक्षाएँ",
+    "te": "పోటీ పరీక్షలు",
+    "kn": "ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷೆಗಳು",
+    "ml": "മത്സര പരീക്ഷകൾ",
+    "mr": "स्पर्धा परीक्षा",
+    "bn": "প্রতিযোগিতামূলক পরীক্ষা"
    }
   },
   {
@@ -337,6 +376,7 @@
    "negating": [
     1,
     5,
+    8,
     9,
     12
    ],
@@ -350,33 +390,6 @@
     "ml": "ശമ്പള ജോലി",
     "mr": "पगारी नोकरी",
     "bn": "বেতনভোগী চাকরি"
-   }
-  },
-  {
-   "id": "KP-06B",
-   "topic": "education",
-   "cusp": 6,
-   "favourable": [
-    1,
-    6,
-    10,
-    11
-   ],
-   "negating": [
-    5,
-    8,
-    12
-   ],
-   "timing_event": null,
-   "name": {
-    "en": "Competitive exams",
-    "ta": "போட்டித் தேர்வுகள்",
-    "hi": "प्रतियोगी परीक्षाएँ",
-    "te": "పోటీ పరీక్షలు",
-    "kn": "ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷೆಗಳು",
-    "ml": "മത്സര പരീക്ഷകൾ",
-    "mr": "स्पर्धा परीक्षा",
-    "bn": "প্রতিযোগিতামূলক পরীক্ষা"
    }
   },
   {

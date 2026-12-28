@@ -23,6 +23,12 @@ Regenerated for the Tamil Notes translation (notes_i18n.py). Checked against
 the previous golden: the only difference was the Tamil Notes sheet (same 50
 rows, text now Tamil); every other sheet in en and ta and the /api/horoscope
 answer were identical.
+
+Regenerated for the KP orb rule and birth-time check (astro_engine.kp_occupies,
+kp_rules.evaluate). Checked against the previous golden: the differences were the
+KP sheet (rows of planets the orb rule moves, the significators that follow from
+them, and the KP predictions section, now fingerprinted too), the "KP houses" row of
+Notes, and the kp part of the /api/horoscope answer. All other sheets were identical.
 """
 import functools
 import hashlib

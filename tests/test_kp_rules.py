@@ -53,6 +53,24 @@ def test_adult_rows_and_known_cusp(adult):
             assert r['window'] is None
 
 
+def test_birth_time_check(adult):
+    """A rule is steady only when its verdict is the same with the clock 1 and 2 minutes off."""
+    import kp_timing
+    rows = {r['id']: r for r in KR.evaluate(adult, NOW)}
+    assert {r['steady'] for r in rows.values()} <= {True, False}
+    shifted = [A.kp_shifted(adult, n) for n in KR.TIME_CHECK_MINUTES]
+    for rule in KR.BOOK['rules']:
+        same = all(KR._judge(rule, k, kp_timing._signified(k))[4] == rows[rule['id']]['verdict'] for k in shifted)
+        assert rows[rule['id']]['steady'] == same
+    for row, r in zip(KR.table_rows(adult, 'en', NOW), rows.values()):
+        assert row[4].endswith(' *') != r['steady']
+
+
+def test_rules_stay_in_cusp_order():
+    cusps = [r['cusp'] for r in KR.BOOK['rules']]
+    assert cusps == sorted(cusps) and len({r['id'] for r in KR.BOOK['rules']}) == len(cusps)
+
+
 def test_deterministic(adult):
     assert KR.evaluate(adult, NOW) == KR.evaluate(A.compute(now=NOW, **ADULT), NOW)
 

@@ -53,6 +53,24 @@ def test_adult_rows_and_known_cusp(adult):
             assert r['window'] is None
 
 
+def test_birth_time_check(adult):
+    """A rule is steady only when its verdict is the same with the clock 1 and 2 minutes off."""
+    import kp_timing
+    rows = {r['id']: r for r in KR.evaluate(adult, NOW)}
+    assert {r['steady'] for r in rows.values()} <= {True, False}
+    shifted = [A.kp_shifted(adult, n) for n in KR.TIME_CHECK_MINUTES]
+    for rule in KR.BOOK['rules']:
+        same = all(KR._judge(rule, k, kp_timing._signified(k))[4] == rows[rule['id']]['verdict'] for k in shifted)
+        assert rows[rule['id']]['steady'] == same
+    for row, r in zip(KR.table_rows(adult, 'en', NOW), rows.values()):
+        assert row[4].endswith(' *') != r['steady']
+
+
+def test_rules_stay_in_cusp_order():
+    cusps = [r['cusp'] for r in KR.BOOK['rules']]
+    assert cusps == sorted(cusps) and len({r['id'] for r in KR.BOOK['rules']}) == len(cusps)
+
+
 def test_deterministic(adult):
     assert KR.evaluate(adult, NOW) == KR.evaluate(A.compute(now=NOW, **ADULT), NOW)
 
@@ -85,3 +103,59 @@ def test_pdf_builds(adult, lang):
     full = PG.generate_pdf(adult, lang=lang, product='full')
     basic = PG.generate_pdf(adult, lang=lang, product='basic')
     assert full[:4] == b'%PDF' and len(full) > len(basic)
+
+
+def _fake_kp(cusp, csl, star, star_occupies, csl_sign, star_sign):
+    """A KP block with just what _judge reads: the CSL, its star lord, and their signs and houses."""
+    planets = [{'name': csl, 'star_lord': star, 'sign': csl_sign, 'occupies': 3},
+               {'name': star, 'star_lord': csl, 'sign': star_sign, 'occupies': star_occupies}]
+    return {'cusps': [{'sub_lord': csl if h == cusp else 'Rahu'} for h in range(1, 13)], 'planets': planets}
+
+
+def _verdict(rule_id, primary, own=(), occupies=None, signs=(1, 1)):
+    rule = next(r for r in KR.BOOK['rules'] if r['id'] == rule_id)
+    kp = _fake_kp(rule['cusp'], 'Mercury', 'Sun', occupies or primary[0], *signs)
+    return KR._judge(rule, kp, {'Mercury': {'primary': list(primary), 'own': list(own)}})[4]
+
+
+# (rule, houses given by the star lord, expected): worked examples checked by hand
+@pytest.mark.parametrize('rule_id, primary, good', [
+    ('KP-04C', (9, 2, 4), True),          # vehicle
+    ('KP-12', (5, 1, 2), False),          # abroad: no 3, 9 or 12
+    ('KP-07B', (7, 1, 2, 4), True),       # business
+    ('KP-02', (12, 5, 8), False),         # wealth
+    ('KP-09C', (9, 6), True),             # visa
+    ('KP-06D', (8, 5), False),            # promotion
+    ('KP-04A', (4, 2, 11), True),         # school exams
+    ('KP-09B', (6, 2, 11), True),         # admission
+    ('KP-10', (10, 6, 11), True),         # career
+])
+def test_worked_examples(rule_id, primary, good):
+    assert _verdict(rule_id, primary) == ('strong' if good and rule_id != 'KP-07B' else 'promised' if good else 'weak')
+
+
+def test_required_house():
+    assert _verdict('KP-04C', (2, 4, 11)) == 'mixed' and _verdict('KP-04C', (2, 9)) == 'strong'
+    assert _verdict('KP-06D', (2, 6, 11)) == 'mixed' and _verdict('KP-06D', (6, 10)) == 'strong'
+    assert _verdict('KP-06D', (5, 8)) == 'weak'
+
+
+def test_barren_signs_need_both_planets_and_a_difficulty_house():
+    LEO, VIRGO, SCORPIO = 4, 5, 7
+    assert _verdict('KP-07A', (12, 2), signs=(VIRGO, LEO)) == 'weak'
+    assert _verdict('KP-07A', (12, 2), signs=(VIRGO, SCORPIO)) == 'strong'   # one planet only: no effect
+    assert _verdict('KP-07A', (7, 2), signs=(VIRGO, LEO)) == 'strong'        # no difficulty house
+    assert [r['id'] for r in KR.BOOK['rules'] if r.get('barren_difficulty')] == ['KP-07A']
+
+
+@pytest.mark.parametrize('rule_id, event', [('KP-04A', 'education'), ('KP-04B', 'property'), ('KP-04C', 'vehicle'),
+                                            ('KP-05A', 'children'), ('KP-07A', 'marriage'), ('KP-07B', 'business'),
+                                            ('KP-12', 'abroad')])
+def test_rule_book_and_timing_use_the_same_houses(rule_id, event):
+    """The KP table and the event timing of one report must not contradict each other."""
+    import kp_timing as T
+    rule = next(r for r in KR.BOOK['rules'] if r['id'] == rule_id)
+    _, cusp, fav, neg, _ = next(e for e in T.EVENTS if e[0] == event)
+    assert (rule['cusp'], rule['favourable'], rule['negating']) == (cusp, list(fav), list(neg))
+    assert rule.get('required') == T.REQUIRED.get(event)
+    assert tuple(rule.get('barren_difficulty', ())) == T.BARREN_DIFFICULTY.get(event, ())

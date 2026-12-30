@@ -504,6 +504,23 @@ def house_from_cusps(lon, cusps):
     return 1
 
 
+# Orb rule: a planet just before the next cusp, in the same sign, gives the results of
+# that next house. The orb looks forward only, never crosses a sign, and an equal gap counts.
+KP_ORB_RULE = True
+KP_ORB_ARCSEC = {'Sun': 24000}              # 6°40'
+KP_ORB_ARCSEC_OTHER = 12000                 # 3°20'
+
+
+def kp_occupies(name, lon, cusps):
+    """(house the planet sits in, house whose results it gives after the orb rule)"""
+    sits = house_from_cusps(lon, cusps)
+    nxt = cusps[sits % 12]
+    gap = round(norm(nxt - lon) * 3600)
+    if KP_ORB_RULE and get_rasi(nxt) == get_rasi(lon) and gap <= KP_ORB_ARCSEC.get(name, KP_ORB_ARCSEC_OTHER):
+        return sits, sits % 12 + 1
+    return sits, sits
+
+
 # ── VIMSHOTTARI ───────────────────────────────────────────────────────────────
 
 def vimshottari(moon_lon, birth_dt, now=None, levels=3):
@@ -774,18 +791,18 @@ def _build_kp(pos, local_dt, vara_lord, now):
     for name in PLANETS:
         lon_, speed = pos['pts'][name]
         p = _point(name, lon_, speed)
-        p['house'] = house_from_cusps(lon_, cusps)
+        p['house'], p['occupies'] = kp_occupies(name, lon_, cusps)
         planets.append(p)
     by_name = {p['name']: p for p in planets}
 
-    occupants = {h: [p['name'] for p in planets if p['house'] == h] for h in range(1, 13)}
+    occupants = {h: [p['name'] for p in planets if p['occupies'] == h] for h in range(1, 13)}
     owned = {pl: [r['house'] for r in cusp_rows if r['sign_lord'] == pl] for pl in PLANETS}
 
     # Planet significators (4 levels, strongest first)
     planet_sig = []
     for p in planets:
         star = by_name[p['star_lord']]
-        l1, l2 = [star['house']], [p['house']]
+        l1, l2 = [star['occupies']], [p['occupies']]
         l3, l4 = owned[p['star_lord']], owned[p['name']]
         allh = sorted(set(l1 + l2 + l3 + l4))
         planet_sig.append({'planet': p['name'], 'star_lord': p['star_lord'], 'sub_lord': p['sub_lord'],
@@ -827,6 +844,19 @@ def _build_kp(pos, local_dt, vara_lord, now):
         'node_agents': agents, 'ruling_planets': ruling,
         'dasa': vimshottari(moon['lon'], local_dt, now, levels=2),
     }
+
+
+def kp_shifted(res, minutes):
+    """The KP block of the same birth with the clock moved by `minutes` (for the birth-time check)."""
+    m = res['meta']
+    pos = _positions(m['jd_ut'] + minutes / 1440.0, m['lat'], m['lon'], swe.SIDM_KRISHNAMURTI, m['node'], b'P')
+    return _build_kp(pos, m['local_dt'] + timedelta(minutes=minutes), res['kp']['ruling_planets']['day_lord'],
+                     m['generated_at'])
+
+
+def kp_house_text(p):
+    """4 (a number), or '3 > 4' when the orb rule moves a planet that sits in house 3 to house 4."""
+    return p['house'] if p['house'] == p['occupies'] else f"{p['house']} > {p['occupies']}"
 
 
 def _build_alp(lagna_lon, local_dt, now, years=120):

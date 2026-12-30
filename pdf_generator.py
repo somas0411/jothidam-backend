@@ -15,6 +15,7 @@ from fpdf import FPDF
 import charts
 import family_engine
 import i18n
+from astro_engine import kp_house_text
 import match_engine
 import notes_i18n
 import saptarishi
@@ -655,7 +656,7 @@ def _kp(pdf, specs, kp_predictions=False):
             (L('sub_lord'), 10, 'LEFT'), (L('subsub_lord'), 10, 'LEFT'), (L('house'), 6, 'CENTER'),
             (L('retro'), 7, 'CENTER')]
     pdf.table(cols, [[P(p['name']), i18n.rasi(p['sign'], lang), p['dms'], i18n.nak(p['nak'], lang),
-                      P(p['sign_lord']), P(p['star_lord']), P(p['sub_lord']), P(p['subsub_lord']), p['house'],
+                      P(p['sign_lord']), P(p['star_lord']), P(p['sub_lord']), P(p['subsub_lord']), kp_house_text(p),
                       i18n.retro_mark(lang).strip('()') if p['retro'] else '—'] for p in kp['planets']],
               wrap=lang == 'bi')
 
@@ -691,7 +692,7 @@ def _kp_predictions(pdf):
     pdf.set_font('main', '', 8)
     pdf.set_text_color(*MUTED)
     pdf.set_x(MARGIN)
-    pdf.multi_cell(BODY_W, 4.2, K('note'), new_x='LMARGIN', new_y='NEXT')
+    pdf.multi_cell(BODY_W, 4.2, f"{K('note')} {K('time_note')}", new_x='LMARGIN', new_y='NEXT')
     pdf.set_text_color(*INK)
     pdf.ln(2)
     cols = [(K('area'), 24, 'LEFT'), (L('cusp'), 7, 'CENTER'), (L('sub_lord'), 17, 'LEFT'),
@@ -824,7 +825,8 @@ def _notes(pdf):
         ('Vedic houses', 'House = whole sign counted from the lagna sign. Bhava = Sripati: the Porphyry cusps '
                          'are the bhava centres and each bhava begins midway between two centres.'),
         ('KP houses', f"{kp['house_system']} cusps; a planet belongs to the house whose cusp it has passed. "
-                      'Star, sub and sub-sub lords divide each nakshatra in Vimshottari proportion.'),
+                      'Star, sub and sub-sub lords divide each nakshatra in Vimshottari proportion.'
+                      " Orb rule: a planet within 3°20' (the Sun 6°40') before the next cusp, in the same sign, gives the results of that next house. It is shown as 3 > 4 and counted in house 4 in the significators."),
         ('KP significators', 'Planet levels 1-4: house occupied by its star lord; house it occupies; houses '
                              'owned by its star lord; houses it owns. House levels A-D: planets in the star of '
                              'occupants; occupants; planets in the star of the owner; the owner. Rahu and Ketu '

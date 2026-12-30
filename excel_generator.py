@@ -36,7 +36,7 @@ import i18n
 import match_engine
 import notes_i18n
 import saptarishi
-from astro_engine import VARGAS, fmt_dms, fmt_sign_dms
+from astro_engine import VARGAS, fmt_dms, fmt_sign_dms, kp_house_text
 
 VARGA_RULES = {v[0]: v[3] for v in VARGAS}      # English rule of each divisional chart
 
@@ -605,7 +605,7 @@ def _kp(wb, res, specs, lang, kp_predictions=False):
             (L('sub_lord'), 2, 'left'), (L('subsub_lord'), 2, 'left'), (L('house'), 2, 'center'),
             (L('retro'), 2, 'center')]
     rows = [[P(p['name']), i18n.rasi(p['sign'], lang), p['dms'], i18n.nak(p['nak'], lang),
-             P(p['sign_lord']), P(p['star_lord']), P(p['sub_lord']), P(p['subsub_lord']), p['house'],
+             P(p['sign_lord']), P(p['star_lord']), P(p['sub_lord']), P(p['subsub_lord']), kp_house_text(p),
              i18n.retro_mark(lang).strip('()') if p['retro'] else '—'] for p in kp['planets']]
     r = g.table(r, cols, rows) + 1
 
@@ -658,8 +658,8 @@ def _kp_predictions(g, res, lang, r):
     L = lambda k: i18n.L(k, lang)
     g.page_break(r)
     r = g.section(r, K('section'))
-    g.put(r, COL0, K('note'), span=GRID_N, size=8.5, italic=True, wrap=True)
-    g.height(r, 48 if lang in ('en', 'bi') else 66)
+    g.put(r, COL0, f"{K('note')} {K('time_note')}", span=GRID_N, size=8.5, italic=True, wrap=True)
+    g.height(r, 62 if lang == 'en' else 84 if lang != 'bi' else 124)
     r += 1
     cols = [(K('area'), 6, 'left'), (L('cusp'), 2, 'center'), (L('sub_lord'), 4, 'left'),
             (K('houses'), 4, 'center'), (K('verdict'), 4, 'left'), (K('period'), 5, 'left')]
@@ -834,7 +834,8 @@ def _notes(wb, res, lang, ai=None):
         ('Vedic houses', 'House = whole sign counted from the lagna sign. Bhava = Sripati: the Porphyry cusps '
                          'are the bhava centres and each bhava begins midway between two centres.'),
         ('KP houses', f"{kp['house_system']} cusps; a planet belongs to the house whose cusp it has passed. "
-                      'Star, sub and sub-sub lords divide each nakshatra in Vimshottari proportion.'),
+                      'Star, sub and sub-sub lords divide each nakshatra in Vimshottari proportion.'
+                      " Orb rule: a planet within 3°20' (the Sun 6°40') before the next cusp, in the same sign, gives the results of that next house. It is shown as 3 > 4 and counted in house 4 in the significators."),
         ('KP significators', 'Planet levels 1-4: house occupied by its star lord; house it occupies; houses '
                              'owned by its star lord; houses it owns. House levels A-D: planets in the star of '
                              'occupants; occupants; planets in the star of the owner; the owner. '

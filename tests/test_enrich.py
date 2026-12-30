@@ -1204,7 +1204,7 @@ def test_seven_old_sheets_are_cell_for_cell_what_main_produced(lang, workbooks):
     from excel_generator import generate_excel
     want = GOLDEN['workbooks'][lang]
     # 1. without the AI block the workbook is exactly the old one
-    #    (the KP sheet is identical down to its old last row; the KP predictions section follows it)
+    #    (the KP predictions section at the foot of the KP sheet is part of the fingerprint)
     kp_rows = want[3]['rows']
     plain = G.workbook_print(generate_excel(A.compute(lang=lang, now=NOW, **S), lang), limit={3: kp_rows})
     assert plain == want, [_first_difference(a, b) for a, b in zip(plain, want)]

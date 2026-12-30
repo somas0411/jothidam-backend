@@ -226,15 +226,49 @@ def test_kp_significators_follow_the_rules(res):
     owned = {pl: [x['house'] for x in kp['cusps'] if x['sign_lord'] == pl] for pl in A.PLANETS}
     for s in kp['planet_significators']:
         p = by[s['planet']]
-        assert s['l1'] == [by[p['star_lord']]['house']]
-        assert s['l2'] == [p['house']]
+        assert s['l1'] == [by[p['star_lord']]['occupies']]
+        assert s['l2'] == [p['occupies']]
         assert s['l3'] == owned[p['star_lord']] and s['l4'] == owned[p['name']]
     assert owned['Rahu'] == [] and owned['Ketu'] == []
     assert sorted(h for v in owned.values() for h in v) == list(range(1, 13))
     for s in kp['house_significators']:
-        occ = [p['name'] for p in kp['planets'] if p['house'] == s['house']]
+        occ = [p['name'] for p in kp['planets'] if p['occupies'] == s['house']]
         assert s['b'] == occ and s['d'] == [kp['cusps'][s['house'] - 1]['sign_lord']]
         assert s['a'] == [p['name'] for p in kp['planets'] if p['star_lord'] in occ]
+
+
+def _cusps(first, second):
+    """Twelve cusps where only cusp 1 and cusp 2 matter for a planet in house 1."""
+    return [first, second] + [A.norm(second + 30 * i) for i in range(1, 11)]
+
+
+@pytest.mark.parametrize('name, planet, cusp1, cusp2, gives', [
+    ('Venus',  10.0, 345.0, 13 + 20 / 60, 2),              # exactly 3°20' ahead: inside
+    ('Venus',  10.0, 345.0, 13 + 20 / 60 + 1 / 3600, 1),   # one arc-second more: outside
+    ('Sun',    10.0, 345.0, 16 + 40 / 60, 2),              # the Sun reaches 6°40'
+    ('Sun',    10.0, 345.0, 16 + 41 / 60, 1),
+    ('Mercury', 29.5, 5.0, 30.5, 1),                       # 1° ahead but in the next sign
+    ('Mars',   10.0, 9.0, 40.0, 1),                        # a cusp just behind changes nothing
+    ('Rahu',   10.0, 345.0, 12.0, 2),
+])
+def test_kp_orb_rule(name, planet, cusp1, cusp2, gives):
+    assert A.kp_occupies(name, planet, _cusps(cusp1, cusp2)) == (1, gives)
+
+
+def test_kp_orb_rule_never_skips_a_house(res):
+    for p in res['kp']['planets']:
+        assert p['occupies'] in (p['house'], p['house'] % 12 + 1)
+    s = A.compute('Chart S', '1984-11-04', '00:20', 'Chennai', lat=13.0827, lon=80.2707, now=NOW)
+    by = {p['name']: p for p in s['kp']['planets']}
+    assert (by['Saturn']['house'], by['Saturn']['occupies']) == (3, 4)      # 16' before cusp 4
+    assert (by['Sun']['house'], by['Sun']['occupies']) == (3, 3)            # 6°54' before it: outside 6°40'
+    assert A.kp_house_text(by['Saturn']) == '3 > 4' and A.kp_house_text(by['Mars']) == by['Mars']['house']
+
+
+def test_kp_shifted_by_zero_is_the_same_chart(res):
+    z = A.kp_shifted(res, 0)
+    assert [c['sub_lord'] for c in z['cusps']] == [c['sub_lord'] for c in res['kp']['cusps']]
+    assert z['planet_significators'] == res['kp']['planet_significators']
 
 
 def test_ruling_planets(res):

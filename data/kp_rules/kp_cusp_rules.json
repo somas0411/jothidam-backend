@@ -1,9 +1,11 @@
 {
  "ruleset": "kp_cusp_rules",
- "version": "1.1",
+ "version": "1.2",
  "definitions": {
   "promise": "The sub lord of the cusp gives the result of the houses its star lord occupies and owns (primary); its own occupied and owned houses are secondary and only soften a weak result. A house is the one a planet gives after the orb rule (astro_engine.kp_occupies).",
-  "excluded": "No rule about health, illness, accidents, surgery, confinement, separation, death or length of life."
+  "excluded": "No rule about health, illness, accidents, surgery, confinement, separation, death or length of life.",
+  "required": "A rule with 'required' needs that house among the primary houses; without it the result is at most 'mixed'.",
+  "barren": "Marriage only ('barren_difficulty'): when the star lord of the cusp's sub lord gives one of the listed difficulty houses, and both planets are in Aries, Gemini, Leo or Virgo, the result is 'weak'. One planet alone in those signs changes nothing."
  },
  "labels": {
   "section": {
@@ -239,13 +241,17 @@
    "topic": "education",
    "cusp": 4,
    "favourable": [
+    2,
     4,
+    6,
     9,
     11
    ],
    "negating": [
     3,
+    5,
     8,
+    10,
     12
    ],
    "timing_event": "education",
@@ -291,12 +297,14 @@
    "topic": "property",
    "cusp": 4,
    "favourable": [
+    2,
     4,
+    6,
+    9,
     11
    ],
    "negating": [
     3,
-    8,
     12
    ],
    "timing_event": "vehicle",
@@ -309,7 +317,8 @@
     "ml": "വാഹനം",
     "mr": "वाहन",
     "bn": "যানবাহন"
-   }
+   },
+   "required": 9
   },
   {
    "id": "KP-05A",
@@ -419,6 +428,35 @@
    }
   },
   {
+   "id": "KP-06D",
+   "topic": "career",
+   "cusp": 6,
+   "favourable": [
+    2,
+    6,
+    10,
+    11
+   ],
+   "negating": [
+    5,
+    8,
+    9,
+    12
+   ],
+   "required": 10,
+   "timing_event": "job",
+   "name": {
+    "en": "Promotion at work",
+    "ta": "பணி உயர்வு",
+    "hi": "पदोन्नति",
+    "te": "పదోన్నతి",
+    "kn": "ಬಡ್ತಿ",
+    "ml": "സ്ഥാനക്കയറ്റം",
+    "mr": "पदोन्नती",
+    "bn": "পদোন্নতি"
+   }
+  },
+  {
    "id": "KP-07A",
    "topic": "marriage",
    "cusp": 7,
@@ -442,7 +480,12 @@
     "ml": "വിവാഹം",
     "mr": "विवाह",
     "bn": "বিবাহ"
-   }
+   },
+   "barren_difficulty": [
+    1,
+    8,
+    12
+   ]
   },
   {
    "id": "KP-07B",
@@ -450,11 +493,12 @@
    "cusp": 7,
    "favourable": [
     2,
+    6,
     7,
-    10,
     11
    ],
    "negating": [
+    1,
     5,
     8,
     12
@@ -501,13 +545,17 @@
    "topic": "education",
    "cusp": 9,
    "favourable": [
+    2,
     4,
+    6,
     9,
     11
    ],
    "negating": [
     3,
+    5,
     8,
+    10,
     12
    ],
    "timing_event": null,
@@ -523,11 +571,42 @@
    }
   },
   {
+   "id": "KP-09C",
+   "topic": "foreign",
+   "cusp": 9,
+   "favourable": [
+    3,
+    6,
+    9,
+    11
+   ],
+   "negating": [
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "timing_event": null,
+   "name": {
+    "en": "Visa approval",
+    "ta": "விசா அனுமதி",
+    "hi": "वीज़ा स्वीकृति",
+    "te": "వీసా ఆమోదం",
+    "kn": "ವೀಸಾ ಅನುಮೋದನೆ",
+    "ml": "വിസ അനുമതി",
+    "mr": "व्हिसा मंजुरी",
+    "bn": "ভিসা অনুমোদন"
+   }
+  },
+  {
    "id": "KP-10",
    "topic": "career",
    "cusp": 10,
    "favourable": [
+    1,
     2,
+    3,
     6,
     10,
     11
@@ -535,18 +614,19 @@
    "negating": [
     5,
     8,
+    9,
     12
    ],
    "timing_event": "job",
    "name": {
-    "en": "Promotion and status at work",
-    "ta": "பதவி உயர்வு, பணியில் மதிப்பு",
-    "hi": "पदोन्नति और कार्यक्षेत्र में प्रतिष्ठा",
-    "te": "పదోన్నతి, ఉద్యోగ హోదా",
-    "kn": "ಬಡ್ತಿ ಮತ್ತು ಉದ್ಯೋಗ ಸ್ಥಾನಮಾನ",
-    "ml": "സ്ഥാനക്കയറ്റവും ജോലിയിലെ പദവിയും",
-    "mr": "बढती आणि कामातील प्रतिष्ठा",
-    "bn": "পদোন্নতি ও কর্মক্ষেত্রে মর্যাদা"
+    "en": "Career success and status",
+    "ta": "தொழில் வெற்றி மற்றும் அந்தஸ்து",
+    "hi": "करियर में सफलता और प्रतिष्ठा",
+    "te": "వృత్తిలో విజయం మరియు హోదా",
+    "kn": "ವೃತ್ತಿಯಲ್ಲಿ ಯಶಸ್ಸು ಮತ್ತು ಸ್ಥಾನಮಾನ",
+    "ml": "തൊഴിൽ വിജയവും പദവിയും",
+    "mr": "करिअरमधील यश आणि प्रतिष्ठा",
+    "bn": "কর্মজীবনে সাফল্য ও মর্যাদা"
    }
   },
   {
@@ -584,10 +664,7 @@
     9,
     12
    ],
-   "negating": [
-    4,
-    11
-   ],
+   "negating": [],
    "timing_event": "abroad",
    "name": {
     "en": "Living and working abroad",

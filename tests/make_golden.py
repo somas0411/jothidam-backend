@@ -29,6 +29,10 @@ kp_rules.evaluate). Checked against the previous golden: the differences were th
 KP sheet (rows of planets the orb rule moves, the significators that follow from
 them, and the KP predictions section, now fingerprinted too), the "KP houses" row of
 Notes, and the kp part of the /api/horoscope answer. All other sheets were identical.
+
+Regenerated for the second KP rule update (vehicle, business, school, higher studies,
+career, promotion, visa, abroad, barren signs). Checked against the previous golden: only
+the KP predictions section of the KP sheet differed; the /api/horoscope answer was identical.
 """
 import functools
 import hashlib

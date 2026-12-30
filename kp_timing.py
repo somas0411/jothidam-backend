@@ -11,6 +11,8 @@ For each life event the classic three KP steps are applied, in this order:
                houses and not more negating houses, the event is promised.
                The CSL's own occupied and owned houses are kept as
                "secondary" and only soften a weak verdict to "mixed".
+               A vehicle also needs house 9 (REQUIRED); marriage has a
+               barren-sign check (barren_denial).
   2. Significators
                Planets linked to the favourable houses at level A (in the star
                of an occupant), B (occupant), C (in the star of the owner) and
@@ -44,14 +46,17 @@ import astro_engine as A
 EVENTS = (
     ('marriage',  7,  (2, 7, 11),      (1, 6, 10),  (21, 40)),
     ('job',       10, (2, 6, 10, 11),  (5, 9, 12),  (18, 62)),
-    ('business',  7,  (7, 10, 11),     (6, 8, 12),  (21, 70)),
+    ('business',  7,  (2, 6, 7, 11),   (1, 5, 8, 12), (21, 70)),
     ('money',     11, (2, 6, 11),      (5, 8, 12),  (18, 75)),
     ('property',  4,  (4, 11, 12),     (3, 5, 10),  (23, 75)),
-    ('vehicle',   4,  (4, 11),         (3, 8, 12),  (18, 75)),
-    ('abroad',    12, (3, 9, 12),      (4, 11),     (18, 65)),
+    ('vehicle',   4,  (2, 4, 6, 9, 11), (3, 12),    (18, 75)),
+    ('abroad',    12, (3, 9, 12),      (),          (18, 65)),
     ('children',  5,  (2, 5, 11),      (1, 4, 10),  (23, 42)),
-    ('education', 4,  (4, 9, 11),      (3, 8, 12),  (4, 30)),
+    ('education', 4,  (2, 4, 6, 9, 11), (3, 5, 8, 10, 12), (4, 30)),
 )
+REQUIRED = {'vehicle': 9}                   # without this primary house the promise is at most 'mixed'
+BARREN_DIFFICULTY = {'marriage': (1, 8, 12)}  # see barren_denial(); not applied to children
+BARREN_SIGNS = (0, 2, 4, 5)                 # Aries, Gemini, Leo, Virgo
 MINOR_EVENTS = ('education',)
 ADULT_AGE = 18
 
@@ -131,6 +136,23 @@ def _verdict(fav_p, neg_p, fav_s):
     if fav_p or fav_s:
         return 'mixed'
     return 'weak'
+
+
+def barren_denial(kp, csl, difficulty):
+    """The CSL and its star lord are both in barren signs and the star lord gives a difficulty house."""
+    by_name = {p['name']: p for p in kp['planets']}
+    star = by_name[by_name[csl]['star_lord']]
+    return (star['occupies'] in difficulty
+            and by_name[csl]['sign'] in BARREN_SIGNS and star['sign'] in BARREN_SIGNS)
+
+
+def refine(verdict, kp, csl, primary, required=None, difficulty=None):
+    """The verdict after the 'required house' and barren-sign checks (shared with kp_rules.py)."""
+    if required and required not in primary and verdict in ('strong', 'promised'):
+        verdict = 'mixed'
+    if difficulty and barren_denial(kp, csl, difficulty):
+        verdict = 'weak'
+    return verdict
 
 
 # ── transit refinement ───────────────────────────────────────────────────────
@@ -253,7 +275,8 @@ def compute(res, now=None):
         fav_p = [x for x in h['primary'] if x in fav]
         neg_p = [x for x in h['primary'] if x in neg]
         fav_s = [x for x in h['own'] if x in fav]
-        verdict = _verdict(fav_p, neg_p, fav_s)
+        verdict = refine(_verdict(fav_p, neg_p, fav_s), kp, csl, h['primary'],
+                         REQUIRED.get(key), BARREN_DIFFICULTY.get(key))
 
         # significators of the favourable houses
         score = {}

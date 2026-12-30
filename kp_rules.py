@@ -13,6 +13,10 @@ occupied and owned houses are secondary and only soften a weak verdict.
 When a rule has a 'timing_event', the favourable period comes from
 kp_timing.compute() for that event (first window ahead).
 
+A rule may name a 'required' house (9 for a vehicle, 10 for a promotion): without it
+the result is at most 'mixed'. The marriage rule also has a barren-sign check, see
+kp_timing.barren_denial(). It is not applied to children.
+
 Birth-time check: every rule is judged again with the birth time moved by 1 and 2
 minutes either way. A cusp keeps its sub lord for only a few minutes, so a result
 that does not survive the shift is marked with * and explained under the heading.
@@ -55,7 +59,9 @@ def _judge(rule, kp, houses):
     fav_p = [x for x in h['primary'] if x in rule['favourable']]
     neg_p = [x for x in h['primary'] if x in rule['negating']]
     fav_s = [x for x in h['own'] if x in rule['favourable']]
-    return csl, h, fav_p, neg_p, kp_timing._verdict(fav_p, neg_p, fav_s)
+    verdict = kp_timing.refine(kp_timing._verdict(fav_p, neg_p, fav_s), kp, csl, h['primary'],
+                               rule.get('required'), rule.get('barren_difficulty'))
+    return csl, h, fav_p, neg_p, verdict
 
 
 def evaluate(res, now=None):
